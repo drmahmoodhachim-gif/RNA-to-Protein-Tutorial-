@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transcriptome → Proteome: Systems Biology for PhD Students</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;600&family=Outfit:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent1: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-med: #94a3b8;
+    --glow: rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,212,255,0.1) 0%, transparent 50%),
+                var(--bg);
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: 
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 30px 30px;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-med);
+    max-width: 700px;
+    margin-bottom: 30px;
+  }
+
+  /* CENTRAL DOGMA FLOW */
+  .dogma-flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .dogma-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .dogma-box {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .dogma-box:hover { transform: translateY(-2px); }
+  .dogma-box.genome { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.5); color: #a78bfa; box-shadow: 0 0 20px rgba(124,58,237,0.1); }
+  .dogma-box.transcriptome { background: rgba(0,212,255,0.15); border: 1px solid rgba(0,212,255,0.4); color: var(--accent1); box-shadow: 0 0 20px rgba(0,212,255,0.1); }
+  .dogma-box.proteome { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #34d399; box-shadow: 0 0 20px rgba(16,185,129,0.1); }
+  .dogma-box.phenome { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--accent3); box-shadow: 0 0 20px rgba(245,158,11,0.1); }
+  .dogma-arrow {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .arrow-line { width: 40px; height: 2px; background: var(--border); position: relative; }
+  .arrow-line::after { content: '▶'; position: absolute; right: -8px; top: -7px; font-size: 10px; color: var(--text-dim); }
+  .arrow-label { font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); letter-spacing: 0.5px; }
+
+  /* NAV TABS */
+  .nav { 
+    display: flex; 
+    border-bottom: 1px solid var(--border); 
+    background: var(--surface);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    padding: 14px 22px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+  /* CONTENT */
+  .content { max-width: 1100px; margin: 0 auto; padding: 40px 30px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .section-intro { color: var(--text-med); margin-bottom: 32px; font-size: 15px; max-width: 800px; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent1));
+    opacity: 0.6;
+  }
+  .card:hover { border-color: rgba(0,212,255,0.3); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .card-icon { font-size: 28px; margin-bottom: 12px; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+  .card p { font-size: 13.5px; color: var(--text-med); line-height: 1.6; }
+
+  /* CONCEPT BLOCKS */
+  .concept-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .concept-block h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+  .badge.rna { background: rgba(0,212,255,0.15); color: var(--accent1); border: 1px solid rgba(0,212,255,0.3); }
+  .badge.protein { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .badge.key { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .badge.caution { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+  /* ASSAY TABLE */
+  .assay-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
+  .assay-table th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .assay-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(30,45,71,0.5);
+    vertical-align: top;
+    color: var(--text-med);
+  }
+  .assay-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .assay-name { color: #fff; font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot.high { background: #10b981; }
+  .dot.med { background: #f59e0b; }
+  .dot.low { background: #ef4444; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent2), var(--accent1), var(--accent4));
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 24px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--node-color, var(--accent1));
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px var(--node-color, var(--accent1));
+  }
+  .timeline-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--node-color, var(--accent1));
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .timeline-item h4 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .timeline-item p { font-size: 13.5px; color: var(--text-med); }
+  .assay-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .atag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-med);
+  }
+
+  /* CORRELATION MATRIX VISUAL */
+  .corr-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    max-width: 400px;
+    margin: 16px 0;
+  }
+  .corr-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+  }
+
+  /* DECISION TREE */
+  .decision-tree { font-family: 'Outfit', sans-serif; }
+  .dt-question {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(0,212,255,0.1));
+    border: 1px solid rgba(124,58,237,0.4);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .dt-question h4 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+  .dt-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dt-opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dt-opt:hover { border-color: var(--accent1); background: rgba(0,212,255,0.05); }
+  .dt-opt .label { font-size: 12px; color: var(--accent1); margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
+  .dt-opt p { font-size: 13px; color: var(--text-med); }
+
+  /* FORMULA / CODE BLOCK */
+  .formula-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent1);
+    overflow-x: auto;
+  }
+  .formula-block .comment { color: var(--text-dim); }
+  .formula-block .key { color: var(--accent3); }
+  .formula-block .val { color: #a78bfa; }
+
+  /* INFO BOX */
+  .info-box {
+    border-left: 3px solid var(--box-color, var(--accent1));
+    background: rgba(0,212,255,0.05);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-med);
+  }
+  .info-box.warn { --box-color: var(--accent3); background: rgba(245,158,11,0.05); }
+  .info-box.error { --box-color: var(--accent5); background: rgba(239,68,68,0.05); }
+  .info-box.success { --box-color: var(--accent4); background: rgba(16,185,129,0.05); }
+  .info-box strong { color: #fff; }
+
+  /* LIST */
+  ul.styled { list-style: none; padding: 0; }
+  ul.styled li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-med);
+  }
+  ul.styled li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent1);
+    font-size: 12px;
+  }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { 
+    .two-col { grid-template-columns: 1fr; }
+    .dt-options { grid-template-columns: 1fr; }
+    .hero { padding: 40px 20px 30px; }
+    .content { padding: 30px 16px; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* HIGHLIGHT */
+  .hl { color: var(--accent1); font-weight: 500; }
+  .hl2 { color: #a78bfa; font-weight: 500; }
+  .hl3 { color: var(--accent4); font-weight: 500; }
+  .hl4 { color: var(--accent3); font-weight: 500; }
+
+  /* PILL */
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-med);
+    margin: 2px;
+  }
+
+  hr.dim { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">PhD Systems Biology · Teaching Framework</div>
+  <h1>From Transcriptome to Proteome:<br>Dynamics, Decoupling & Measurement Strategy</h1>
+  <p class="hero-sub">A structured curriculum for PhD students on how gene expression information flows, where and why it breaks down, and which protein assays to deploy — and when.</p>
+  
+  <div class="dogma-flow">
+    <div class="dogma-node">
+      <div class="dogma-box genome">GENOME</div>
+    </div>
+    <div class="dogma-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">Transcription</div>
+    </div>
+    <div class="dogma-node">
+      <div class="dogma-box transcriptome">TRANSCRIPTOME</div>
+    </div>
+    <div class="dogma-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">Translation</div>
+    </div>
+    <div class="dogma-node">
+      <div class="dogma-box proteome">PROTEOME</div>
+    </div>
+    <div class="dogma-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">Function</div>
+    </div>
+    <div class="dogma-node">
+      <div class="dogma-box phenome">PHENOME</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('foundations')">① Foundations</button>
+  <button class="nav-btn" onclick="showSection('decoupling')">② RNA↔Protein Gap</button>
+  <button class="nav-btn" onclick="showSection('dynamics')">③ Temporal Dynamics</button>
+  <button class="nav-btn" onclick="showSection('assays')">④ Protein Assays</button>
+  <button class="nav-btn" onclick="showSection('decision')">⑤ Assay Decision Guide</button>
+  <button class="nav-btn" onclick="showSection('integration')">⑥ Multi-Omics Integration</button>
+  <button class="nav-btn" onclick="showSection('teaching')">⑦ Teaching Strategy</button>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- SECTION 1: FOUNDATIONS -->
+  <div class="section active" id="foundations">
+    <h2 class="section-title">Systems Biology Foundations</h2>
+    <p class="section-intro">Before diving into measurement, PhD students must internalize the <em>conceptual architecture</em> of information flow — and where systems biology thinking diverges from simple gene → protein assumptions.</p>
+
+    <div class="card-grid">
+      <div class="card" style="--card-accent: #7c3aed;">
+        <div class="card-icon">🧬</div>
+        <h3>The Genome: Instruction Set</h3>
+        <p>~20,000 protein-coding genes in humans. Static blueprint — but <strong>not destiny</strong>. Chromatin state, methylation, and 3D organization determine which genes are accessible. Teach students: genome tells you <em>capacity</em>, not <em>activity</em>.</p>
+      </div>
+      <div class="card" style="--card-accent: #00d4ff;">
+        <div class="card-icon">🧫</div>
+        <h3>The Transcriptome: Dynamic Proxy</h3>
+        <p>mRNA levels reflect <em>current transcriptional activity</em> — a snapshot. ~300,000 transcripts per cell (including isoforms, ncRNA). Highly dynamic: mRNA half-lives range from <strong>minutes to hours</strong>. Best proxy for gene regulatory state.</p>
+      </div>
+      <div class="card" style="--card-accent: #10b981;">
+        <div class="card-icon">⚙️</div>
+        <h3>The Proteome: Functional Layer</h3>
+        <p>Proteins are the <em>actual machines</em> of the cell. ~1–4 million copies per protein per cell but spans 6–7 orders of magnitude. Half-lives: hours to weeks. Post-translational modifications add enormous functional diversity beyond sequence alone.</p>
+      </div>
+      <div class="card" style="--card-accent: #f59e0b;">
+        <div class="card-icon">🔄</div>
+        <h3>Systems Thinking</h3>
+        <p>No molecule acts alone. Networks of feedback, feedforward, and cross-talk loops shape output. A gene "turned on" does not mean its protein is active — phosphorylation, ubiquitination, localization, and binding partners all modulate function.</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <h3>Key Concept: Why mRNA ≠ Protein Abundance <span class="badge key">CRITICAL</span></h3>
+      <p style="color:var(--text-med); margin-bottom:14px;">This is arguably the most important conceptual leap for systems biology PhD students. The correlation between mRNA and protein levels is <strong style="color:#fff;">~0.4–0.6</strong> genome-wide in most studies (Gygi 1999, Maier et al. 2009, Schwanhäusser 2011). Teach this early and repeatedly.</p>
+      <div class="formula-block">
+<span class="comment"># Simplified protein abundance model (Schwanhäusser et al., Nature 2011)</span>
+<br><br>
+<span class="key">d[Protein]/dt</span> = (<span class="val">k_translation</span> × <span class="val">[mRNA]</span>) − (<span class="val">k_deg_protein</span> × <span class="val">[Protein]</span>)
+<br><br>
+<span class="comment"># At steady state:</span>
+<br>
+<span class="key">[Protein]_ss</span> = (<span class="val">k_translation</span> / <span class="val">k_deg_protein</span>) × <span class="val">[mRNA]</span>
+<br><br>
+<span class="comment"># The ratio k_translation/k_deg_protein varies 100–1000x across genes</span>
+<span class="comment"># → Same mRNA level → wildly different protein levels!</span>
+      </div>
+      <div class="info-box warn">
+        <strong>Teaching moment:</strong> Show students the Schwanhäusser 2011 (Nature) dataset — translation efficiency and protein degradation rate vary independently of mRNA. The <em>translational burst size</em> and <em>protein half-life</em> are gene-specific parameters that transcriptomics cannot capture.
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="concept-block">
+        <h3>Sources of RNA Variability <span class="badge rna">RNA</span></h3>
+        <ul class="styled">
+          <li>Transcription factor binding & TF availability</li>
+          <li>Chromatin accessibility (ATAC-seq reveals this)</li>
+          <li>Enhancer-promoter looping dynamics</li>
+          <li>RNA Pol II pausing & elongation rates</li>
+          <li>Alternative splicing (~95% of human genes)</li>
+          <li>mRNA stability (AU-rich elements, miRNA targeting)</li>
+          <li>Nuclear export efficiency</li>
+          <li>Nonsense-mediated decay (NMD)</li>
+        </ul>
+      </div>
+      <div class="concept-block">
+        <h3>Sources of Protein Variability <span class="badge protein">PROTEIN</span></h3>
+        <ul class="styled">
+          <li>Ribosome availability & codon usage bias</li>
+          <li>mRNA secondary structure at start codons</li>
+          <li>uORFs blocking main ORF translation</li>
+          <li>N-terminal sequence & co-translational folding</li>
+          <li>Proteasomal vs lysosomal degradation rates</li>
+          <li>PTMs altering stability (ubiquitin, SUMO)</li>
+          <li>Protein complex formation stabilizing monomers</li>
+          <li>Subcellular localization affecting function</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: DECOUPLING -->
+  <div class="section" id="decoupling">
+    <h2 class="section-title">The RNA↔Protein Correlation Gap</h2>
+    <p class="section-intro">Understanding <em>why, when, and for which genes</em> RNA levels predict protein levels — and when they don't — is foundational to designing good experiments.</p>
+
+    <div class="concept-block">
+      <h3>The Correlation Landscape <span class="badge key">DATA</span></h3>
+      <p style="color:var(--text-med); margin-bottom:16px;">Genome-wide mRNA–protein correlation (Pearson r) varies dramatically by biological context:</p>
+      
+      <div style="overflow-x:auto;">
+        <table class="assay-table">
+          <tr>
+            <th>CONDITION</th>
+            <th>CORRELATION (r)</th>
+            <th>REASON</th>
+            <th>IMPLICATION</th>
+          </tr>
+          <tr>
+            <td class="assay-name">Steady-state mammalian cells</td>
+            <td><span style="color:#f59e0b;">0.40–0.60</span></td>
+            <td style="color:var(--text-med);">Translation efficiency varies widely</td>
+            <td style="color:var(--text-med);">RNA is a weak predictor</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Bacteria (E. coli)</td>
+            <td><span style="color:#10b981;">0.70–0.85</span></td>
+            <td style="color:var(--text-med);">No nucleus; less post-transcriptional regulation</td>
+            <td style="color:var(--text-med);">RNA more predictive in prokaryotes</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Acute stress response (0–2 hrs)</td>
+            <td><span style="color:#ef4444;">0.20–0.40</span></td>
+            <td style="color:var(--text-med);">Stress granules, translational reprogramming</td>
+            <td style="color:var(--text-med);">Must measure protein directly</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Differentiation (days)</td>
+            <td><span style="color:#f59e0b;">0.50–0.65</span></td>
+            <td style="color:var(--text-med);">Slower dynamics allow re-equilibration</td>
+            <td style="color:var(--text-med);">RNA useful but not sufficient</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Log-phase yeast</td>
+            <td><span style="color:#10b981;">0.65–0.75</span></td>
+            <td style="color:var(--text-med);">Relatively uniform translation machinery</td>
+            <td style="color:var(--text-med);">RNA reasonably predictive</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="--card-accent: #ef4444;">
+        <div class="card-icon">⏱️</div>
+        <h3>Temporal Decoupling</h3>
+        <p>mRNA responds in <strong style="color:#fff;">minutes</strong>; protein may take <strong style="color:#fff;">hours to days</strong> to change proportionally. During rapid signaling events, the transcriptome and proteome are at very different states simultaneously.</p>
+      </div>
+      <div class="card" style="--card-accent: #f59e0b;">
+        <div class="card-icon">🔀</div>
+        <h3>Translational Control</h3>
+        <p>The integrated stress response (ISR), mTOR pathway, and IRES-dependent translation selectively regulate protein synthesis <strong style="color:#fff;">independently of mRNA levels</strong>. eIF2α phosphorylation can halt global translation while specific mRNAs are upregulated.</p>
+      </div>
+      <div class="card" style="--card-accent: #00d4ff;">
+        <div class="card-icon">✂️</div>
+        <h3>Post-Translational Modification</h3>
+        <p>A protein can be fully present but <strong style="color:#fff;">functionally inactive</strong>. Phosphorylation, acetylation, ubiquitination, methylation — these are invisible to transcriptomics. The <em>active proteome</em> is a fraction of the total proteome.</p>
+      </div>
+      <div class="card" style="--card-accent: #10b981;">
+        <div class="card-icon">🏗️</div>
+        <h3>Protein Complex Assembly</h3>
+        <p>Proteins only function in complexes (ribosomes, transcription factor complexes, signaling scaffolds). Stoichiometry matters — excess subunits are often rapidly degraded. RNA of one subunit does not predict complex activity.</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <h3>The "Buffering" Phenomenon <span class="badge caution">ADVANCED</span></h3>
+      <p style="color:var(--text-med);">In <em>trans</em> eQTL studies and aneuploidy research, cells actively compensate for gene dosage changes at the RNA level — but protein levels are even more buffered. This means: perturbing one gene's mRNA may have <strong style="color:#fff;">attenuated or no effect</strong> on its protein, due to compensatory translational adjustment and proteasomal feedback.</p>
+      <div class="info-box">
+        <strong>Key paper to assign:</strong> Dephoure et al. (2014) PNAS — "Quantitative proteomic analysis reveals posttranslational responses to aneuploidy in yeast." Shows protein buffering despite mRNA changes.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: DYNAMICS -->
+  <div class="section" id="dynamics">
+    <h2 class="section-title">Temporal Dynamics of Gene Expression</h2>
+    <p class="section-intro">Systems biology is fundamentally about <em>time</em>. Teaching students to think in terms of half-lives, response times, and dynamic regimes is essential before they design any experiment.</p>
+
+    <div class="concept-block">
+      <h3>Half-Life Hierarchy <span class="badge key">TIMESCALES</span></h3>
+      <div style="overflow-x:auto;">
+        <table class="assay-table">
+          <tr>
+            <th>MOLECULE/PROCESS</th>
+            <th>TYPICAL HALF-LIFE</th>
+            <th>RANGE</th>
+            <th>IMPLICATION</th>
+          </tr>
+          <tr>
+            <td class="assay-name">Signaling phosphorylation</td>
+            <td style="color:#00d4ff;">Seconds–minutes</td>
+            <td style="color:var(--text-med);">~1s – 10 min</td>
+            <td style="color:var(--text-med);">Must freeze samples instantly</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Immediate early mRNA (c-Fos, EGR1)</td>
+            <td style="color:#10b981;">15–45 min</td>
+            <td style="color:var(--text-med);">10 min – 1 hr</td>
+            <td style="color:var(--text-med);">Sample at 15, 30, 60 min</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Average mammalian mRNA</td>
+            <td style="color:#f59e0b;">5–7 hours</td>
+            <td style="color:var(--text-med);">30 min – 24 hr</td>
+            <td style="color:var(--text-med);">RNA-seq captures hours-scale changes</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Short-lived proteins (cyclins, p53)</td>
+            <td style="color:#a78bfa;">30 min – 4 hr</td>
+            <td style="color:var(--text-med);">Minutes – hours</td>
+            <td style="color:var(--text-med);">Rapid protein turnover; may track mRNA</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Average mammalian protein</td>
+            <td style="color:#f59e0b;">~46 hours</td>
+            <td style="color:var(--text-med);">30 min – weeks</td>
+            <td style="color:var(--text-med);">Proteome lags behind transcriptome</td>
+          </tr>
+          <tr>
+            <td class="assay-name">Stable structural proteins (histones)</td>
+            <td style="color:#ef4444;">Days–weeks</td>
+            <td style="color:var(--text-med);">Days – months</td>
+            <td style="color:var(--text-med);">mRNA changes ≠ protein changes</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin: 28px 0 16px; font-size:16px; color:#fff;">Example: A Cell's Response to Stimulus Over Time</h3>
+    <div class="timeline">
+      <div class="timeline-item" style="--node-color: #ef4444;">
+        <div class="timeline-time">0–5 MINUTES</div>
+        <h4>Immediate Signaling: Protein Modifications Only</h4>
+        <p>Receptor activation → kinase cascades → transcription factor phosphorylation (e.g., ERK→RSK→CREB). <strong style="color:#fff;">No new mRNA or protein yet.</strong> The proteome is being modified, not synthesized. Transcriptome is unchanged.</p>
+        <div class="assay-tags">
+          <span class="atag">PhosphoProteomics</span>
+          <span class="atag">Western Blot (pAb)</span>
+          <span class="atag">ELISA (phospho)</span>
+          <span class="atag">Proximity Ligation Assay</span>
+        </div>
+      </div>
+
+      <div class="timeline-item" style="--node-color: #f59e0b;">
+        <div class="timeline-time">5–60 MINUTES</div>
+        <h4>Immediate Early Gene Transcription</h4>
+        <p>TF binding drives rapid transcription of <em>immediate early genes</em> (IEGs): <strong style="color:#fff;">c-Fos, c-Jun, EGR1, NR4A1.</strong> These mRNAs spike rapidly. Their proteins follow ~30–60 min later. <em>This is one of the only windows where mRNA changes → protein changes quickly.</em></p>
+        <div class="assay-tags">
+          <span class="atag">RT-qPCR (targeted)</span>
+          <span class="atag">Nascent RNA-seq (TT-seq)</span>
+          <span class="atag">Western Blot (total)</span>
+          <span class="atag">Flow cytometry</span>
+        </div>
+      </div>
+
+      <div class="timeline-item" style="--node-color: #00d4ff;">
+        <div class="timeline-time">1–6 HOURS</div>
+        <h4>Secondary Transcription Wave</h4>
+        <p>IEG proteins (like c-Fos/c-Jun forming AP-1) drive secondary gene programs. These <em>delayed early genes</em> require de novo protein synthesis. <strong style="color:#fff;">RNA-seq at 2–4 hrs captures this well.</strong> Protein levels lag by another 2–4 hrs depending on translation rate.</p>
+        <div class="assay-tags">
+          <span class="atag">Bulk RNA-seq</span>
+          <span class="atag">scRNA-seq (snapshot)</span>
+          <span class="atag">Ribosome profiling</span>
+          <span class="atag">Proteomics (TMT-labeling)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item" style="--node-color: #10b981;">
+        <div class="timeline-time">6–24 HOURS</div>
+        <h4>Transcriptional & Translational Re-equilibration</h4>
+        <p>New steady state being established. mRNA and protein begin to correlate better as fast-degraded proteins track mRNA. <strong style="color:#fff;">Ideal time to do both RNA-seq AND proteomics</strong> to capture the new regulatory landscape. Long-lived proteins still lagging.</p>
+        <div class="assay-tags">
+          <span class="atag">Bulk RNA-seq</span>
+          <span class="atag">DIA Mass Spec</span>
+          <span class="atag">SILAC proteomics</span>
+          <span class="atag">Immunofluorescence</span>
+        </div>
+      </div>
+
+      <div class="timeline-item" style="--node-color: #7c3aed;">
+        <div class="timeline-time">24–72+ HOURS</div>
+        <h4>New Steady State / Phenotypic Change</h4>
+        <p>Long-lived structural proteins catch up. Chromatin remodeling establishes new epigenetic state. For differentiation or chronic stimulation, <strong style="color:#fff;">multi-day time courses</strong> are essential. Stable isotope pulse-chase reveals protein turnover dynamics.</p>
+        <div class="assay-tags">
+          <span class="atag">ATAC-seq / ChIP-seq</span>
+          <span class="atag">Pulse-SILAC</span>
+          <span class="atag">scRNA-seq trajectory</span>
+          <span class="atag">Functional assays</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box warn" style="margin-top:24px;">
+      <strong>Teaching principle — "The Lag Budget":</strong> When designing time courses, students must calculate the expected lag between mRNA peak and protein peak: <em>Lag ≈ protein half-life / ln(2) + 1–2 translation initiation delays.</em> For p53 (t½ ~20 min), lag is fast. For GAPDH (t½ ~72 hrs), mRNA changes are irrelevant to protein abundance at short timescales.
+    </div>
+  </div>
+
+  <!-- SECTION 4: ASSAYS -->
+  <div class="section" id="assays">
+    <h2 class="section-title">Protein Measurement Assays: A PhD Toolkit</h2>
+    <p class="section-intro">Each protein measurement technology has a unique sensitivity, throughput, quantitative accuracy, and information type. Students must match the assay to the biological question — not the other way around.</p>
+
+    <div style="overflow-x:auto; margin-bottom:32px;">
+      <table class="assay-table">
+        <tr>
+          <th>ASSAY</th>
+          <th>THROUGHPUT</th>
+          <th>SENSITIVITY</th>
+          <th>QUANTITATIVE?</th>
+          <th>INFORMATION TYPE</th>
+          <th>BEST WHEN...</th>
+        </tr>
+        <tr>
+          <td class="assay-name">Western Blot (WB)</td>
+          <td><span class="dot low"></span>Low (1–5 proteins)</td>
+          <td><span class="dot med"></span>pg–ng range</td>
+          <td style="color:#f59e0b;">Semi-quant</td>
+          <td style="color:var(--text-med);">Size, abundance, PTM</td>
+          <td style="color:var(--text-med);">Validating candidates; checking PTM shifts</td>
+        </tr>
+        <tr>
+          <td class="assay-name">ELISA / Luminex</td>
+          <td><span class="dot med"></span>Med (1–100 targets)</td>
+          <td><span class="dot high"></span>fg–pg range</td>
+          <td style="color:#10b981;">Quantitative</td>
+          <td style="color:var(--text-med);">Secreted/circulating proteins, cytokines</td>
+          <td style="color:var(--text-med);">Plasma/serum; biomarker panels; high sensitivity needed</td>
+        </tr>
+        <tr>
+          <td class="assay-name">Flow Cytometry</td>
+          <td><span class="dot med"></span>Med (5–50 targets)</td>
+          <td><span class="dot med"></span>Relative</td>
+          <td style="color:#f59e0b;">Semi-quant</td>
+          <td style="color:var(--text-med);">Single-cell protein; surface markers; phospho</td>
+          <td style="color:var(--text-med);">Cell heterogeneity; rare population analysis</td>
+        </tr>
+        <tr>
+          <td class="assay-name">Immunofluorescence (IF)</td>
+          <td><span class="dot low"></span>Low–Med</td>
+          <td><span class="dot med"></span>Relative</td>
+          <td style="color:#ef4444;">Qualitative</td>
+          <td style="color:var(--text-med);">Localization, co-localization, morphology</td>
+          <td style="color:var(--text-med);">Spatial questions; nuclear vs cytoplasmic partitioning</td>
+        </tr>
+        <tr>
+          <td class="assay-name">Mass Spec (DDA/DIA)</td>
+          <td><span class="dot high"></span>High (1,000–10,000)</td>
+          <td><span class="dot med"></span>fmol range</td>
+          <td style="color:#10b981;">Quantitative</td>
+          <td style="color:var(--text-med);">Unbiased proteome; PTMs; interactions</td>
+          <td style="color:var(--text-med);">Discovery; global view; no antibody needed</td>
+        </tr>
+        <tr>
+          <td class="assay-name">SILAC / TMT proteomics</td>
+          <td><span class="dot high"></span>High</td>
+          <td><span class="dot med"></span>fmol range</td>
+          <td style="color:#10b981;">Quantitative</td>
+          <td style="color:var(--text-med);">Relative abundance, turnover (pulse-SILAC)</td>
+          <td style="color:var(--text-med);">Time course; comparing conditions precisely</td>
+        </tr>
+        <tr>
+          <td class="assay-name">Ribosome Profiling</td>
+          <td><span class="dot high"></span>Transcriptome-wide</td>
+          <td><span class="dot high"></span>High</td>
+          <td style="color:#10b981;">Quantitative</td>
+          <td style="color:var(--text-med);">Translation rate; ribosome occupancy per codon</td>
+          <td style="color:var(--text-med);">Bridging RNA and protein; translational control</td>
+        </tr>
+        <tr>
+          <td class="assay-name">Proximity Ligation (PLA)</td>
+          <td><span class="dot low"></span>Low (1–2 interactions)</td>
+          <td><span class="dot high"></span>Single molecule</td>
+          <td style="color:#f59e0b;">Semi-quant</td>
+          <td style="color:var(--text-med);">Protein–protein interaction in situ</td>
+          <td style="color:var(--text-med);">Confirming interactions in intact cells</td>
+        </tr>
+        <tr>
+          <td class="assay-name">CyTOF (Mass Cytometry)</td>
+          <td><span class="dot high"></span>High (40–60 targets)</td>
+          <td><span class="dot med"></span>Relative</td>
+          <td style="color:#f59e0b;">Semi-quant</td>
+          <td style="color:var(--text-med);">Single-cell multi-protein; no spectral overlap</td>
+          <td style="color:var(--text-med);">Immune profiling; signaling states across populations</td>
+        </tr>
+        <tr>
+          <td class="assay-name">CITE-seq</td>
+          <td><span class="dot high"></span>High (100s proteins + RNA)</td>
+          <td><span class="dot med"></span>Moderate</td>
+          <td style="color:#f59e0b;">Semi-quant</td>
+          <td style="color:var(--text-med);">Simultaneous surface protein + transcriptome, single cell</td>
+          <td style="color:var(--text-med);">Direct RNA–protein comparison per cell</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="concept-block">
+        <h3>When to Measure Protein, Not Just RNA <span class="badge caution">RULES</span></h3>
+        <ul class="styled">
+          <li>Asking about protein <em>localization</em> or compartmentalization</li>
+          <li>Signaling readout within first 0–60 minutes</li>
+          <li>Post-translational modification status (phospho, ubiquitin)</li>
+          <li>Protein complex membership or interaction</li>
+          <li>When mRNA–protein correlation is expected to be low</li>
+          <li>Clinical biomarker context (blood, tissue protein)</li>
+          <li>Asking about protein <em>activity</em>, not just level</li>
+          <li>Long-lived structural proteins where mRNA reflects old state</li>
+        </ul>
+      </div>
+      <div class="concept-block">
+        <h3>When RNA-seq Is Sufficient or Preferred <span class="badge rna">RNA</span></h3>
+        <ul class="styled">
+          <li>Transcription factor target gene identification</li>
+          <li>Chromatin state / accessibility studies</li>
+          <li>Isoform-level questions (splicing)</li>
+          <li>Low cell number (scRNA-seq scales better)</li>
+          <li>Gene regulatory network reconstruction</li>
+          <li>When protein antibodies are unavailable or unreliable</li>
+          <li>Rapid responses (IEGs) where mRNA → protein is fast</li>
+          <li>Cost or sample constraints</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: DECISION -->
+  <div class="section" id="decision">
+    <h2 class="section-title">Assay Selection Decision Framework</h2>
+    <p class="section-intro">Teach students to ask these structured questions before choosing any assay. Good experimental design starts with the biological question — not the available equipment.</p>
+
+    <div class="decision-tree">
+      <div class="dt-question">
+        <h4>Q1: What is your primary biological question?</h4>
+        <div class="dt-options">
+          <div class="dt-opt">
+            <div class="label">→ TRANSCRIPTIONAL</div>
+            <p>"Which genes are regulated?" → RNA-seq, ChIP-seq, ATAC-seq. Proteomics optional for validation.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ TRANSLATIONAL</div>
+            <p>"Is regulation at translation?" → Ribosome profiling + RNA-seq to get translational efficiency per gene.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ PROTEIN ABUNDANCE</div>
+            <p>"How much protein is present?" → Mass spectrometry (DIA), ELISA, or validated WB.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ PROTEIN ACTIVITY</div>
+            <p>"Is the protein active?" → Kinase/enzyme activity assays, phospho-proteomics, reporter constructs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <h4>Q2: What is your timescale?</h4>
+        <div class="dt-options">
+          <div class="dt-opt">
+            <div class="label">→ SECONDS–MINUTES</div>
+            <p>Phospho-proteomics, live-cell imaging (FRET, FLIM), rapid freeze for WB. Transcriptomics will show nothing yet.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ 30 MIN – 4 HRS</div>
+            <p>IEG mRNAs are informative. Combine RT-qPCR + phospho-WB. Protein for most genes is still at baseline.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ 4–24 HRS</div>
+            <p>Full RNA-seq appropriate. Proteomics begins to detect changes for fast-turnover proteins. Do both if possible.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ DAYS–WEEKS</div>
+            <p>Proteome has caught up. New steady state. Pulse-SILAC for turnover. Epigenomics for stable changes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <h4>Q3: How many targets & samples do you need?</h4>
+        <div class="dt-options">
+          <div class="dt-opt">
+            <div class="label">→ 1–10 TARGETS</div>
+            <p>Targeted: WB, RT-qPCR, ELISA. Faster, cheaper. Good for validation. Use if hypothesis is specific.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ 10–100 TARGETS</div>
+            <p>Multiplexed: Luminex, flow cytometry, PRM mass spec, NanoString. Panel design matters critically.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ GENOME/PROTEOME-WIDE</div>
+            <p>Discovery mode: RNA-seq, DIA proteomics, scRNA-seq. Hypothesis-generating. Requires statistical power.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ SINGLE-CELL RESOLUTION</div>
+            <p>scRNA-seq, CITE-seq, CyTOF, imaging-based (MERFISH, Xenium). Required when heterogeneity matters.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dt-question">
+        <h4>Q4: What starting material do you have?</h4>
+        <div class="dt-options">
+          <div class="dt-opt">
+            <div class="label">→ ABUNDANT CELLS (>1M)</div>
+            <p>All methods available. Proteomics works well. Multiple orthogonal assays recommended.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ LIMITED CELLS (100–50K)</div>
+            <p>RNA-seq scales down well (Smart-seq, 10x). Ultra-low input proteomics (nanodroplet, TMTpro). Prioritize scRNA-seq.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ CLINICAL / TISSUE SAMPLES</div>
+            <p>FFPE proteomics, multiplexed IF (CODEX, Vectra), spatial transcriptomics (Visium, MERFISH). Antibody validation critical.</p>
+          </div>
+          <div class="dt-opt">
+            <div class="label">→ BLOOD / SERUM</div>
+            <p>ELISA, Olink proximity extension assay (1,500 proteins), SOMAscan (7,000 proteins). No RNA-seq on serum.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block" style="margin-top:28px;">
+      <h3>The Minimum Orthogonal Validation Rule <span class="badge key">BEST PRACTICE</span></h3>
+      <p style="color:var(--text-med);">No single assay should be trusted in isolation. Teach students this hierarchy:</p>
+      <div class="formula-block">
+<span class="comment"># Required evidence chain for a protein-level claim:</span>
+<br><br>
+<span class="key">Level 1:</span> mRNA change observed (RNA-seq / RT-qPCR)
+<br>
+<span class="key">Level 2:</span> Protein level change confirmed (WB or MS)
+<br>
+<span class="key">Level 3:</span> Protein localization confirmed (IF or fractionation)
+<br>
+<span class="key">Level 4:</span> Protein activity confirmed (functional assay, PTM status)
+<br><br>
+<span class="comment"># For publication: Level 2 is minimum. Level 3–4 for mechanistic claims.</span>
+<span class="comment"># For genome-wide screens: Level 1 to generate hypotheses, Level 2+ to validate hits.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: INTEGRATION -->
+  <div class="section" id="integration">
+    <h2 class="section-title">Multi-Omics Integration</h2>
+    <p class="section-intro">Teaching students how to integrate transcriptomic and proteomic data is the frontier of systems biology. The goal is not just correlation — it's building mechanistic models of regulatory logic.</p>
+
+    <div class="card-grid">
+      <div class="card" style="--card-accent: #00d4ff;">
+        <div class="card-icon">🔗</div>
+        <h3>Transcript-Protein Correlation Analysis</h3>
+        <p>Compute gene-wise r² between mRNA and protein across conditions/timepoints. Genes with <strong>low correlation</strong> are under post-transcriptional or translational control — these are the most interesting from a regulatory standpoint.</p>
+      </div>
+      <div class="card" style="--card-accent: #7c3aed;">
+        <div class="card-icon">⏳</div>
+        <h3>Temporal Phase Analysis</h3>
+        <p>For time-course data, compute the <strong>time lag</strong> between mRNA peak and protein peak per gene. Genes with short lags → translationally efficient. Long lags → post-transcriptionally regulated. This can reveal uORFs, IRES elements, miRNA targets.</p>
+      </div>
+      <div class="card" style="--card-accent: #10b981;">
+        <div class="card-icon">📊</div>
+        <h3>Translational Efficiency (TE) from Ribo-seq</h3>
+        <p>TE = (Ribosome-protected fragments) / (mRNA-seq reads). High TE + low mRNA = translationally activated. Low TE + high mRNA = translationally repressed. This bridges RNA and protein measurements mechanistically.</p>
+      </div>
+      <div class="card" style="--card-accent: #f59e0b;">
+        <div class="card-icon">🕸️</div>
+        <h3>Network Propagation</h3>
+        <p>Use protein–protein interaction networks (STRING, BioGRID) to propagate proteomic signals. Proteins not detectable by MS but predicted by RNA + network context can be inferred. Teach graph-based methods (random walk, network smoothing).</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <h3>Key Integration Frameworks to Teach <span class="badge key">COMPUTATIONAL</span></h3>
+      <div class="two-col">
+        <div>
+          <p style="color:var(--text-med); margin-bottom:12px; font-size:14px;">Matched sample multi-omics:</p>
+          <ul class="styled">
+            <li><strong style="color:#fff;">MOFA+</strong> — multi-omics factor analysis across data types</li>
+            <li><strong style="color:#fff;">mixOmics</strong> — DIABLO for supervised integration</li>
+            <li><strong style="color:#fff;">Seurat v4</strong> — WNN for CITE-seq RNA+protein</li>
+            <li><strong style="color:#fff;">DESeq2 + limma</strong> — parallel differential analysis</li>
+            <li><strong style="color:#fff;">Cytoscape + STRING</strong> — network visualization</li>
+          </ul>
+        </div>
+        <div>
+          <p style="color:var(--text-med); margin-bottom:12px; font-size:14px;">Mechanistic models:</p>
+          <ul class="styled">
+            <li><strong style="color:#fff;">ODE models</strong> — fit to time-course RNA + protein data</li>
+            <li><strong style="color:#fff;">BoolNet / GINsim</strong> — Boolean network models</li>
+            <li><strong style="color:#fff;">CARNIVAL</strong> — activity network from phosphoproteomics</li>
+            <li><strong style="color:#fff;">DoRothEA</strong> — TF activity from RNA-seq (not direct TF measurement)</li>
+            <li><strong style="color:#fff;">PROGENy</strong> — pathway activity from transcriptomics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <h3>Case Study Framework for Teaching <span class="badge key">PEDAGOGY</span></h3>
+      <p style="color:var(--text-med); margin-bottom:14px;">Walk students through this published dataset exercise:</p>
+      <div class="info-box success">
+        <strong>Dataset:</strong> Geiger et al. 2012 (Mol Cell Proteomics) or Taniguchi et al. 2010 (Science). Have students: 
+        (1) plot mRNA vs protein rank correlation per gene class, 
+        (2) identify outlier genes with high mRNA but low protein or vice versa, 
+        (3) hypothesize regulatory mechanism, 
+        (4) design an experiment to test their hypothesis using ≥2 orthogonal assays, 
+        (5) predict the expected timecourse of each assay.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: TEACHING STRATEGY -->
+  <div class="section" id="teaching">
+    <h2 class="section-title">Teaching Strategy for PhD Students</h2>
+    <p class="section-intro">PhD students learn best through layered concept building, real data analysis, and experimental design exercises. Here's a structured curriculum arc.</p>
+
+    <div class="concept-block">
+      <h3>Suggested 8-Week Module Arc</h3>
+      <div style="overflow-x:auto;">
+        <table class="assay-table">
+          <tr>
+            <th>WEEK</th>
+            <th>TOPIC</th>
+            <th>CORE CONCEPT</th>
+            <th>EXERCISE</th>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#a78bfa;">Week 1</td>
+            <td style="color:var(--text-med);">Central Dogma Revisited</td>
+            <td style="color:var(--text-med);">mRNA ≠ protein; quantitative relationships; half-lives</td>
+            <td style="color:var(--text-med);">Derive steady-state protein equation; solve for conditions</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#00d4ff;">Week 2</td>
+            <td style="color:var(--text-med);">RNA-seq Principles</td>
+            <td style="color:var(--text-med);">Library prep, alignment, normalization, differential expression</td>
+            <td style="color:var(--text-med);">Analyze a public dataset in R/DESeq2; interpret volcano plot</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#00d4ff;">Week 3</td>
+            <td style="color:var(--text-med);">scRNA-seq & Cell Heterogeneity</td>
+            <td style="color:var(--text-med);">Dropout, clustering, trajectory analysis, when bulk fails</td>
+            <td style="color:var(--text-med);">Seurat pipeline on 10x PBMC dataset; cluster annotation</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#10b981;">Week 4</td>
+            <td style="color:var(--text-med);">Protein Assay Principles</td>
+            <td style="color:var(--text-med);">WB quantification, antibody validation, ELISA, flow cytometry</td>
+            <td style="color:var(--text-med);">Antibody validation exercise; identify poor vs good Ab evidence</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#10b981;">Week 5</td>
+            <td style="color:var(--text-med);">Mass Spectrometry Proteomics</td>
+            <td style="color:var(--text-med);">DDA vs DIA, SILAC, TMT, PTM enrichment; dynamic range</td>
+            <td style="color:var(--text-med);">Analyze public MaxQuant output; compare to RNA-seq from same cells</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#f59e0b;">Week 6</td>
+            <td style="color:var(--text-med);">Temporal Dynamics & Kinetics</td>
+            <td style="color:var(--text-med);">Half-lives, timescale selection, time-course design, IEGs</td>
+            <td style="color:var(--text-med);">Design a time-course experiment for a stimulus of their choosing</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#f59e0b;">Week 7</td>
+            <td style="color:var(--text-med);">Multi-Omics Integration</td>
+            <td style="color:var(--text-med);">Correlation analysis, MOFA+, network integration, ODE intro</td>
+            <td style="color:var(--text-med);">Integrate RNA-seq + proteomics from matched public data</td>
+          </tr>
+          <tr>
+            <td class="assay-name" style="color:#ef4444;">Week 8</td>
+            <td style="color:var(--text-med);">Experimental Design Practicum</td>
+            <td style="color:var(--text-med);">Full design: question → assay choice → controls → analysis plan</td>
+            <td style="color:var(--text-med);">Present a complete experimental design to the group for critique</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="concept-block">
+        <h3>Common PhD Student Misconceptions to Address</h3>
+        <ul class="styled">
+          <li><strong style="color:#fff;">"RNA-seq tells me what proteins do"</strong> — No. It tells you transcriptional state. Function requires protein data.</li>
+          <li><strong style="color:#fff;">"My gene is 10x upregulated"</strong> — At the mRNA level. Protein may be 2x or unchanged.</li>
+          <li><strong style="color:#fff;">"Western blot is quantitative"</strong> — Only with proper loading controls, linear range verification, and antibody validation.</li>
+          <li><strong style="color:#fff;">"More replicates fixes everything"</strong> — Not if the assay itself is biased. Systematic errors don't average out.</li>
+          <li><strong style="color:#fff;">"Single timepoint is enough"</strong> — Almost never. Dynamics matter more than snapshots.</li>
+          <li><strong style="color:#fff;">"My scRNA-seq result = protein"</strong> — CITE-seq exists for a reason. RNA dropout is real.</li>
+        </ul>
+      </div>
+      <div class="concept-block">
+        <h3>Key Papers for a Reading List</h3>
+        <ul class="styled">
+          <li>Schwanhäusser et al. (2011) <em>Nature</em> — global quantification of mRNA & protein dynamics</li>
+          <li>Gygi et al. (1999) <em>Mol Cell Biol</em> — poor mRNA–protein correlation in yeast</li>
+          <li>Taniguchi et al. (2010) <em>Science</em> — single-cell mRNA/protein decoupling</li>
+          <li>Maier et al. (2009) <em>Mol Syst Biol</em> — quantitative relationship review</li>
+          <li>Lamond et al. (2012) <em>Mol Cell Proteomics</em> — temporal proteome dynamics</li>
+          <li>Dephoure et al. (2014) <em>PNAS</em> — protein buffering in aneuploidy</li>
+          <li>Ingolia et al. (2009) <em>Science</em> — ribosome profiling (foundational)</li>
+          <li>Stoeckius et al. (2017) <em>Nat Methods</em> — CITE-seq paper</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box success">
+      <strong>The Grand Unifying Question to Pose to Students:</strong> "Your RNA-seq shows Gene X is 5-fold upregulated 2 hours after treatment. You want to test if it drives the phenotype. Design an experiment in the next 3 months that convincingly links this gene's expression change to protein-level activity and cellular output — using at least 3 different measurement modalities and appropriate time points." This single question integrates every concept in this module.
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top: document.querySelector('.nav').offsetTop - 10, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
